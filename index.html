@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <h3>Авторизация</h3>
+  <input id="login" placeholder="Ник / email">
+  <input id="pass" type="password" placeholder="Пароль">
+  <button onclick="send()">Отправить</button>
+
+  <script>
+    const send = () => {
+      const data = JSON.stringify({
+        action: "auth",
+        login: document.getElementById("login").value,
+        password: document.getElementById("pass").value
+      });
+      window.Telegram.WebApp.sendData(data);
+    };
+  </script>
+</body>
+</html>

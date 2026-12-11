@@ -1,23 +1,183 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MRP Alerts — Вход</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #0f0c29, #302b63, #24243e);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 22px;
+    padding: 28px 24px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+  }
+
+  .logo {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .sub {
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 24px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    margin: 14px 2px 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 13px 15px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus { border-color: #7b5cff; }
+
+  .section-title {
+    margin: 22px 0 10px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip input { display: none; }
+
+  .chip span {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .18s;
+    user-select: none;
+  }
+
+  .chip input:checked + span {
+    background: linear-gradient(135deg, #7b5cff, #a15cff);
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(123,92,255,0.4);
+  }
+
+  button {
+    width: 100%;
+    margin-top: 26px;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #7b5cff, #a15cff);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.6; cursor: default; }
+
+  .error {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,86,86,0.15);
+    border: 1px solid rgba(255,86,86,0.4);
+    font-size: 13px;
+    color: #ff9d9d;
+  }
+</style>
 </head>
 <body>
-  <h3>Авторизация</h3>
-  <input id="login" placeholder="Ник / email">
-  <input id="pass" type="password" placeholder="Пароль">
-  <button onclick="send()">Отправить</button>
+  <div class="card">
+    <div class="logo">Матрешка РП</div>
+    <div class="sub">уведомления форума в Telegram</div>
 
-  <script>
-    const send = () => {
-      const data = JSON.stringify({
-        action: "auth",
-        login: document.getElementById("login").value,
-        password: document.getElementById("pass").value
-      });
-      window.Telegram.WebApp.sendData(data);
-    };
-  </script>
+    <label>Логин на форуме</label>
+    <input type="text" id="login" placeholder="Ник или email" autocomplete="off">
+
+    <label>Пароль</label>
+    <input type="password" id="password" placeholder="••••••••">
+
+    <div class="section-title">Какие уведомления присылать</div>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" id="f-цитата" checked><span>Цитаты</span></label>
+      <label class="chip"><input type="checkbox" id="f-ответ" checked><span>Ответы</span></label>
+      <label class="chip"><input type="checkbox" id="f-упоминание" checked><span>Упоминания</span></label>
+      <label class="chip"><input type="checkbox" id="f-реакция"><span>Реакции</span></label>
+    </div>
+
+    <button id="submit">Подключить</button>
+    <div class="error" id="error"></div>
+  </div>
+
+<script>
+  Telegram.WebApp.ready();
+  Telegram.WebApp.expand();
+
+  const btn = document.getElementById('submit');
+  const err = document.getElementById('error');
+
+  btn.addEventListener('click', () => {
+    const login = document.getElementById('login').value.trim();
+    const password = document.getElementById('password').value.trim();
+    err.style.display = 'none';
+
+    if (!login || !password) {
+      err.textContent = 'Заполните оба поля.';
+      err.style.display = 'block';
+      return;
+    }
+
+    const filters = {};
+    ['цитата', 'ответ', 'упоминание', 'реакция'].forEach(k => {
+      filters[k] = document.getElementById('f-' + k).checked;
+    });
+
+    btn.disabled = true;
+    btn.textContent = 'Подключаю...';
+    Telegram.WebApp.sendData(JSON.stringify({ login, password, filters }));
+  });
+</script>
 </body>
 </html>
